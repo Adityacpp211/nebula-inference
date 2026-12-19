@@ -8,13 +8,12 @@
 package k8s
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"fmt"
-	"regexp"
 	"strings"
 
 	"k8s.io/apimachinery/pkg/api/resource"
+
+	"github.com/adityasatwar321/nebula/packages/k8sname"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
@@ -50,20 +49,9 @@ const (
 // ManagedSelector selects every object the controller manages.
 func ManagedSelector() string { return LabelManagedBy + "=" + ManagedBy }
 
-var dns1123 = regexp.MustCompile(`[^a-z0-9-]+`)
-
-// ObjectName is the name of a deployment's Kubernetes objects:
-// nebula-<org-slug>-<deployment-name>, within the 63-character DNS label limit. A
-// name that would be longer is truncated and suffixed with a hash of the full name,
-// so two long names that share a prefix never collide.
+// ObjectName is the name of a deployment's Kubernetes objects (k8sname.ObjectName).
 func ObjectName(orgSlug, deploymentName string) string {
-	full := dns1123.ReplaceAllString(strings.ToLower("nebula-"+orgSlug+"-"+deploymentName), "-")
-	full = strings.Trim(full, "-")
-	if len(full) <= 63 {
-		return full
-	}
-	sum := sha256.Sum256([]byte(full))
-	return strings.TrimRight(full[:54], "-") + "-" + hex.EncodeToString(sum[:])[:8]
+	return k8sname.ObjectName(orgSlug, deploymentName)
 }
 
 // RootName is the root ConfigMap's name.

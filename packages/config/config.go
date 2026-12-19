@@ -321,6 +321,11 @@ type TelemetryConfig struct {
 	// TraceSampleRatio is head sampling for traces that start here; the
 	// Collector's tail sampling keeps errors and slow requests regardless.
 	TraceSampleRatio float64 `json:"trace_sample_ratio" yaml:"trace_sample_ratio" env:"NEBULA_TRACE_SAMPLE_RATIO" default:"1"`
+	// PrometheusURL and LokiURL are where the control plane reads a deployment's
+	// metrics and logs for the API (`nebula metrics`, `nebula logs`). Empty answers
+	// those endpoints 503.
+	PrometheusURL string `json:"prometheus_url" yaml:"prometheus_url" env:"NEBULA_PROMETHEUS_URL"`
+	LokiURL       string `json:"loki_url" yaml:"loki_url" env:"NEBULA_LOKI_URL"`
 }
 
 // NATSConfig locates the signalling bus (ADR-0007). Worker heartbeats travel on

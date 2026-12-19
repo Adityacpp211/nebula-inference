@@ -1581,6 +1581,80 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "403": { $ref: "#/components/responses/Forbidden" }
 
+  /v1/nodes:
+    get:
+      tags: [meta]
+      operationId: listNodes
+      summary: List cluster node inventory.
+      description: Requires `admin`. Returns the node capacity and allocatable inventory observed by the controller.
+      responses:
+        "200":
+          description: Cluster nodes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { type: object }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /v1/deployments/{deployment_id}/metrics:
+    get:
+      tags: [deployments]
+      operationId: getDeploymentMetrics
+      summary: Query Prometheus metrics for a deployment.
+      description: Requires `deployments:read`. Returns range series scoped by `deployment_id`.
+      parameters:
+        - name: deployment_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: window
+          in: query
+          schema: { type: string, default: 1h }
+      responses:
+        "200":
+          description: Deployment metric series.
+          content:
+            application/json:
+              schema: { type: object }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "502": { $ref: "#/components/responses/UpstreamError" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
+  /v1/deployments/{deployment_id}/logs:
+    get:
+      tags: [deployments]
+      operationId: getDeploymentLogs
+      summary: Fetch or stream worker logs for a deployment.
+      description: Requires `deployments:read`. With `follow=true`, streams new log lines as server-sent events.
+      parameters:
+        - name: deployment_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: since
+          in: query
+          schema: { type: string, default: 10m }
+        - name: follow
+          in: query
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Log lines or SSE stream.
+          content:
+            application/json:
+              schema: { type: object }
+            text/event-stream:
+              schema: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "502": { $ref: "#/components/responses/UpstreamError" }
+        "503": { $ref: "#/components/responses/ServiceUnavailable" }
+
 components:
   securitySchemes:
     apiKey:

@@ -34,7 +34,8 @@ CMD_nebula-gateway      := ./services/gateway
 CMD_nebula-migrate      := ./cmd/nebula-migrate
 CMD_nebula-controller   := ./services/controller
 CMD_nebula-autoscaler   := ./services/autoscaler
-BINARIES := nebula-controlplane nebula-gateway nebula-migrate nebula-controller nebula-autoscaler
+CMD_nebula              := ./cmd/nebula
+BINARIES := nebula-controlplane nebula-gateway nebula-migrate nebula-controller nebula-autoscaler nebula
 
 # ---- local development database --------------------------------------------
 # Development credentials. Deliberately NOT valid in production: config
@@ -380,6 +381,21 @@ docker-build:
 	@docker build -f deploy/docker/Dockerfile.worker --target llamacpp \
 		--build-arg VERSION=$(VERSION) --build-arg COMMIT=$(COMMIT) --build-arg BUILD_TIME=$(BUILD_TIME) \
 		-t nebula/worker-llamacpp:$(VERSION) .
+
+## dashboard-install: install dashboard dependencies
+.PHONY: dashboard-install
+dashboard-install:
+	@cd dashboard && npm install
+
+## dashboard-build: type-check and build the Phase 15 dashboard bundle
+.PHONY: dashboard-build
+dashboard-build:
+	@cd dashboard && npm run typecheck && npm run build
+
+## dashboard-test: run dashboard unit tests
+.PHONY: dashboard-test
+dashboard-test:
+	@cd dashboard && npm test
 
 ## tidy: tidy go.mod and go.sum
 .PHONY: tidy

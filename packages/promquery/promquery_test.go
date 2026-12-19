@@ -62,3 +62,22 @@ func TestDuration(t *testing.T) {
 		t.Error(got)
 	}
 }
+
+func TestRange(t *testing.T) {
+	t.Parallel()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v1/query_range" || r.URL.Query().Get("step") != "60" {
+			http.Error(w, "unexpected", 400)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"status": "success", "data": map[string]any{
+			"resultType": "matrix", "result": []any{map[string]any{"metric": map[string]string{},
+				"values": []any{[]any{1.8e9, "1.5"}, []any{1.8e9 + 60, "NaN"}, []any{1.8e9 + 120, "2"}}}}}})
+	}))
+	defer srv.Close()
+	now := time.Unix(1_800_000_000, 0)
+	pts, err := (&promquery.Client{BaseURL: srv.URL}).Range(context.Background(), "up", now, now.Add(2*time.Minute), time.Minute)
+	if err != nil || len(pts) != 2 || pts[0].V != 1.5 || pts[1].V != 2 {
+		t.Fatalf("%v %v", pts, err)
+	}
+}
